@@ -158,8 +158,15 @@ revdep_install <- function(
 
   status("INSTALL", "2 versions")
 
-  dir_create(dir_find(pkg, "old"))
-  dir_create(dir_find(pkg, "new"))
+  # Clear and recreate library directories to ensure fresh installs
+  # with correct architecture (avoids issues with leftover x86_64
+  # binaries on ARM Macs)
+  old_dir <- dir_find(pkg, "old")
+  new_dir <- dir_find(pkg, "new")
+  unlink(old_dir, recursive = TRUE)
+  unlink(new_dir, recursive = TRUE)
+  dir_create(old_dir)
+  dir_create(new_dir)
 
   ## Install the package itself, both versions, first the CRAN version
   ## We instruct crancache to only use the cache of CRAN packages
